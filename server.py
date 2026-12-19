@@ -124,8 +124,7 @@ class WinPadServer:
             },
             separators=(",", ":"),
         )
-        print("
-" + "=" * 54)
+        print("\n" + "=" * 54)
         print("  WinPad Remote server is running (Local Wi-Fi only)")
         print(f"  PC Name : {socket.gethostname()}")
         print(f"  IP      : {self.host_ip}")
@@ -137,8 +136,7 @@ class WinPadServer:
         qr.make(fit=True)
         qr.print_ascii(invert=True)
         print("Scan this QR code or enter the IP + PIN in the phone app.")
-        print("Press Ctrl+C to stop.
-")
+        print("Press Ctrl+C to stop.\n")
 
     async def broadcast_json(self, message: dict[str, Any]) -> None:
         if not self.clients:
@@ -351,8 +349,7 @@ def main() -> None:
     try:
         asyncio.run(server.run())
     except KeyboardInterrupt:
-        print("
-WinPad Remote stopped.")
+        print("\nWinPad Remote stopped.")
 
 
 if __name__ == "__main__":
