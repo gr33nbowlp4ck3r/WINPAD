@@ -14,12 +14,11 @@ jobs:
         with:
           python-version: '3.12'
       - name: Install Python dependencies & PyInstaller
-        working-directory: winpad_server
         run: |
           python -m pip install --upgrade pip
           pip install -r requirements.txt -r requirements-display.txt pyinstaller
       - name: Build WinPadServer.exe & WinPadDisplayStream.exe
-        working-directory: winpad_server
+        shell: cmd
         run: |
           pyinstaller --noconfirm --clean --onefile --name WinPadServer ^
             --hidden-import=pycaw.pycaw ^
@@ -34,14 +33,13 @@ jobs:
             --hidden-import=mss ^
             --hidden-import=PIL.Image ^
             display_stream.py
-        shell: cmd
       - name: Upload Windows executables
         uses: actions/upload-artifact@v4
         with:
           name: WinPad-Windows-EXE
           path: |
-            winpad_server/dist/WinPadServer.exe
-            winpad_server/dist/WinPadDisplayStream.exe
+            dist/WinPadServer.exe
+            dist/WinPadDisplayStream.exe
 
   build-android-apk:
     runs-on: ubuntu-latest
@@ -54,12 +52,22 @@ jobs:
       - uses: subosito/flutter-action@v2
         with:
           channel: 'stable'
-      - name: Scaffold Android wrapper & copy app files
+      - name: Scaffold Android app & place files into folders
         run: |
           flutter create --org com.local --platforms=android winpad_build
-          cp winpad_app/pubspec.yaml winpad_build/pubspec.yaml
-          rm -rf winpad_build/lib/*
-          cp -r winpad_app/lib/* winpad_build/lib/
+          mkdir -p winpad_build/lib/models winpad_build/lib/services winpad_build/lib/screens
+          cp pubspec.yaml winpad_build/pubspec.yaml
+          cp main.dart winpad_build/lib/main.dart
+          cp app_models.dart winpad_build/lib/models/app_models.dart
+          cp storage_service.dart winpad_build/lib/services/storage_service.dart
+          cp discovery_service.dart winpad_build/lib/services/discovery_service.dart
+          cp remote_client.dart winpad_build/lib/services/remote_client.dart
+          cp connect_screen.dart winpad_build/lib/screens/connect_screen.dart
+          cp home_screen.dart winpad_build/lib/screens/home_screen.dart
+          cp trackpad_tab.dart winpad_build/lib/screens/trackpad_tab.dart
+          cp keyboard_tab.dart winpad_build/lib/screens/keyboard_tab.dart
+          cp media_tab.dart winpad_build/lib/screens/media_tab.dart
+          cp shortcuts_tab.dart winpad_build/lib/screens/shortcuts_tab.dart
           python3 - <<'EOF'
           from pathlib import Path
           manifest = Path("winpad_build/android/app/src/main/AndroidManifest.xml")
