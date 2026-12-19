@@ -17,22 +17,12 @@ jobs:
         run: |
           python -m pip install --upgrade pip
           pip install -r requirements.txt -r requirements-display.txt pyinstaller
-      - name: Build WinPadServer.exe & WinPadDisplayStream.exe
+      - name: Build WinPadServer.exe
         shell: cmd
-        run: |
-          pyinstaller --noconfirm --clean --onefile --name WinPadServer ^
-            --hidden-import=pycaw.pycaw ^
-            --hidden-import=comtypes.stream ^
-            --hidden-import=zeroconf ^
-            --hidden-import=zeroconf._utils.ipaddress ^
-            --hidden-import=zeroconf._handlers.answers ^
-            --hidden-import=qrcode ^
-            --hidden-import=screen_brightness_control ^
-            server.py
-          pyinstaller --noconfirm --clean --onefile --name WinPadDisplayStream ^
-            --hidden-import=mss ^
-            --hidden-import=PIL.Image ^
-            display_stream.py
+        run: pyinstaller --noconfirm --clean --onefile --name WinPadServer --hidden-import=pycaw.pycaw --hidden-import=comtypes.stream --hidden-import=zeroconf --hidden-import=qrcode --hidden-import=screen_brightness_control server.py
+      - name: Build WinPadDisplayStream.exe
+        shell: cmd
+        run: pyinstaller --noconfirm --clean --onefile --name WinPadDisplayStream --hidden-import=mss --hidden-import=PIL.Image display_stream.py
       - name: Upload Windows executables
         uses: actions/upload-artifact@v4
         with:
