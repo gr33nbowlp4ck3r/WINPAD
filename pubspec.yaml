@@ -1,0 +1,26 @@
+name: winpad_app
+description: Local Wi-Fi remote control for Windows PCs (trackpad, keyboard, media, shortcuts).
+publish_to: "none"
+version: 1.0.0+1
+
+environment:
+  sdk: ">=3.3.0 <4.0.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  web_socket_channel: ^3.0.1
+  crypto: ^3.0.5
+  flutter_secure_storage: ^9.2.2
+  shared_preferences: ^2.3.2
+  nsd: ^4.0.0
+  mobile_scanner: ^6.0.2
+  wakelock_plus: ^1.2.8
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^4.0.0
+
+flutter:
+  uses-material-design: true

@@ -1,0 +1,9 @@
+# WinPad Remote — Windows Companion Server dependencies
+# Install with: pip install -r requirements.txt
+
+websockets>=14.0,<16.0
+pycaw>=20240210
+comtypes>=1.4.0
+screen-brightness-control>=0.23.0
+zeroconf>=0.132.0
+qrcode>=7.4.2

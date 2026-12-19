@@ -1,0 +1,5 @@
+# Optional add-on for using your phone as a 2nd or 3rd monitor
+# Install with: pip install -r requirements-display.txt
+
+mss>=9.0.1
+Pillow>=10.3.0

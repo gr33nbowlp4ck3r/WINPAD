@@ -1,0 +1,64 @@
+WinPad Remote — Quick Start Guide
+=================================
+
+Folder contents:
+  winpad_server/   -> Windows 10/11 Python companion server
+  winpad_app/      -> Flutter Android app source files
+
+1. Run the Windows server (PC):
+   - Install Python 3.11+ from https://python.org (check "Add python.exe to PATH")
+   - Move the "winpad_server" folder to C:\winpad_server
+   - Open PowerShell inside C:\winpad_server and run:
+       python -m venv .venv
+       .venv\Scripts\activate
+       pip install -r requirements.txt
+       python server.py
+   - Leave that window open. It will print your PC's IP, a 6-digit PIN, and a QR code.
+
+2. Allow WinPad through Windows Firewall (run once in Admin PowerShell):
+   New-NetFirewallRule -DisplayName "WinPad Remote (WebSocket)" -Direction Inbound -Protocol TCP -LocalPort 8765 -Action Allow -Profile Private
+   New-NetFirewallRule -DisplayName "WinPad Remote (UDP Cursor)" -Direction Inbound -Protocol UDP -LocalPort 8766 -Action Allow -Profile Private
+   New-NetFirewallRule -DisplayName "WinPad Remote (mDNS)" -Direction Inbound -Protocol UDP -LocalPort 5353 -Action Allow -Profile Private
+
+3. Build & install the Android app:
+   - Install Flutter SDK + Android Studio (with Android SDK Command-line Tools)
+   - Run:
+       flutter create --org com.local winpad_app_shell
+   - Copy everything from this "winpad_app" folder into "winpad_app_shell" (overwrite matching files)
+   - Make sure android/app/build.gradle has minSdk = 21 or higher
+   - Run:
+       cd winpad_app_shell
+       flutter pub get
+       flutter build apk --release
+   - Connect your phone (USB debugging on) and run:
+       flutter install
+     OR copy build\app\outputs\flutter-apk\app-release.apk to your phone and tap to install.
+
+4. Pair & use:
+   - Put your phone and Windows PC on the same Wi-Fi network (Private profile).
+   - Open WinPad Remote on your phone, tap "Scan QR Code from PC", and scan the QR code shown in PowerShell (or type the IP + 6-digit PIN).
+   - After pairing once, your phone reconnects automatically every time.
+
+5. Optional auto-start on Windows:
+   - Press Win+R, type shell:startup, press Enter.
+   - Put a shortcut to C:\winpad_server\start_hidden.vbs inside that folder.
+
+6. Optional: Use your phone as a real 2nd or 3rd monitor:
+   - Install the free, open-source Windows Virtual Display Driver (IddCx / MikeTheTech Virtual-Display-Driver).
+   - In Windows Settings -> System -> Display, set the new virtual monitor to "Extend" and pick a resolution matching your phone.
+   - Inside C:\winpad_server (venv active), run:
+       pip install -r requirements-display.txt
+       python display_stream.py --list
+       python display_stream.py --monitor 2 --fps 24 --quality 68 --port 8767
+   - Allow TCP port 8767 on Private networks in Windows Firewall (or run "adb reverse tcp:8767 tcp:8767" over USB).
+   - Open the printed URL in your phone's browser and tap Fullscreen. Tapping the screen clicks directly on that monitor!
+
+7. Build native .EXE and .APK installers automatically:
+   - Option A (Free cloud build, no SDK installs on your PC):
+       Upload this unzipped folder to a private GitHub repository.
+       Open the "Actions" tab -> run "Build EXE and APK Installers".
+       Download WinPadServer.exe, WinPadDisplayStream.exe, and app-release.apk from Artifacts!
+   - Option B (Build locally on Windows):
+       Double-click winpad_server\build_exe.bat to produce dist\WinPadServer.exe
+       (Optional: compile winpad_server\winpad_installer.iss in Inno Setup for WinPadRemoteSetup.exe).
+       Double-click winpad_app\build_apk.bat (with Flutter + Android Studio installed) to produce app-release.apk.
